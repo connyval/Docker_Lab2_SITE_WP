@@ -1,0 +1,39 @@
+version: '3.8'
+# Este archivo docker-compose, configura los servicios para relacionar los contenedores
+# de la base de datos MySQL y el servidor web WordPress.
+services:
+# Servicio de base de datos MySQL
+  database:
+    build: ./database
+    restart: always
+# Asignar un volumen para persistencia de datos de la base de datos
+    volumes:
+      - db_data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wpuser
+      MYSQL_PASSWORD: wppassword
+
+# Servicio de WordPress
+  wordpress:
+    build: ./wordpress
+    restart: always
+    ports:
+      - "8080:80"
+# depends_on asegura que el contenedor de la base de datos se inicie antes que WordPress
+    depends_on:
+      - database
+# Variables de entorno para conectar WordPress con la base de datos
+    environment:
+      WORDPRESS_DB_HOST: database:3306
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_DB_PASSWORD: wppassword
+      WORDPRESS_DB_NAME: wordpress
+# Asignar un volumen para persistencia de datos de WordPress
+    volumes:
+      - wp_data:/var/www/html
+# Definir 2 volumenes para persistencia de data y archivo de wordpress y mysql
+volumes:
+  db_data:
+  wp_data:
